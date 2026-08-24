@@ -1,0 +1,43 @@
+name: Reusable Build
+
+on:
+  workflow_call:
+    inputs:
+      service_name:
+        description: Service being built
+        required: true
+        type: string
+
+      node_version:
+        description: Node.js version
+        required: false
+        type: string
+        default: "22"
+
+    outputs:
+      build_summary:
+        description: Summary returned to the caller
+        value: ${{ jobs.build.outputs.summary }}
+
+jobs:
+  build:
+    name: Central build
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+
+    outputs:
+      summary: ${{ steps.summary.outputs.value }}
+
+    steps:
+      - name: Show platform-owned build contract
+        run: |
+          echo "service_name=${{ inputs.service_name }}"
+          echo "node_version=${{ inputs.node_version }}"
+          echo "workflow_owner=platform-team"
+
+      - name: Produce reusable workflow output
+        id: summary
+        run: |
+          echo "value=${{ inputs.service_name }} built with Node ${{ inputs.node_version }}" >> "$GITHUB_OUTPUT"
